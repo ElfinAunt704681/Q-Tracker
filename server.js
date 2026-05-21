@@ -22,9 +22,6 @@ app.use(cors({
 }));
 app.use(express.json());
 
-// Serve the HTML frontend from the same directory as server.js
-app.use(express.static(path.join(__dirname)));
-
 // ─── Connection cache (per URI) ──────────────────────────────────────────────
 const clientCache = new Map(); // uri → MongoClient
 
@@ -141,8 +138,12 @@ app.get("/api/stats", async (req, res) => {
   }
 });
 
-// ─── Health check (Railway/Render ping) ──────────────────────────────────────
+// ─── Health check ────────────────────────────────────────────────────────────
 app.get("/health", (_, res) => res.json({ ok: true }));
+
+// ─── Serve index.html — MUST be after all /api routes ────────────────────────
+app.use(express.static(path.join(__dirname)));
+app.get("*", (_, res) => res.sendFile(path.join(__dirname, "index.html")));
 
 // ─── Start ───────────────────────────────────────────────────────────────────
 app.listen(PORT, () => {
